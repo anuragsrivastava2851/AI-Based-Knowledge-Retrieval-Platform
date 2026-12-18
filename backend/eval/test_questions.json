@@ -1,0 +1,122 @@
+[
+  {
+    "id": "hr-01", "domain": "hr", "type": "factual",
+    "question": "How many days of annual leave do employees get?",
+    "expected_doc": "leave_policy.txt",
+    "expected_keywords": ["24 paid days"]
+  },
+  {
+    "id": "hr-02", "domain": "hr", "type": "factual",
+    "question": "How many days of sick leave are allowed per year?",
+    "expected_doc": "leave_policy.txt",
+    "expected_keywords": ["12 days of sick leave"]
+  },
+  {
+    "id": "hr-03", "domain": "hr", "type": "factual",
+    "question": "What is the daily meal limit during business travel?",
+    "expected_doc": "expense_reimbursement.txt",
+    "expected_keywords": ["inr 800"]
+  },
+  {
+    "id": "hr-04", "domain": "hr", "type": "procedural",
+    "question": "How do I apply for annual leave?",
+    "expected_doc": "leave_policy.txt",
+    "expected_keywords": ["hr portal"]
+  },
+  {
+    "id": "hr-05", "domain": "hr", "type": "procedural",
+    "question": "How do I submit an expense claim?",
+    "expected_doc": "expense_reimbursement.txt",
+    "expected_keywords": ["finance portal", "expense claim form"]
+  },
+  {
+    "id": "hr-06", "domain": "hr", "type": "procedural",
+    "question": "How do I request to work remotely?",
+    "expected_doc": "remote_work_policy.txt",
+    "expected_keywords": ["remote work request"]
+  },
+  {
+    "id": "hr-07", "domain": "hr", "type": "comparative",
+    "question": "What is the difference between maternity leave and paternity leave?",
+    "expected_doc": "leave_policy.txt",
+    "expected_keywords": ["26 weeks", "10 working days"]
+  },
+  {
+    "id": "hr-08", "domain": "hr", "type": "comparative",
+    "question": "How does hybrid work differ from fully remote work?",
+    "expected_doc": "remote_work_policy.txt",
+    "expected_keywords": ["30 days per year", "3 days per week"]
+  },
+  {
+    "id": "hr-09", "domain": "hr", "type": "unavailable",
+    "question": "What is the company stock option vesting schedule?",
+    "expected_doc": null,
+    "expected_keywords": []
+  },
+  {
+    "id": "hr-10", "domain": "hr", "type": "unavailable",
+    "question": "Does the company provide health insurance for parents?",
+    "expected_doc": null,
+    "expected_keywords": []
+  },
+  {
+    "id": "py-01", "domain": "python", "type": "factual",
+    "question": "What is a tuple in Python?",
+    "expected_doc": "lists_and_tuples.txt",
+    "expected_keywords": ["immutable"]
+  },
+  {
+    "id": "py-02", "domain": "python", "type": "factual",
+    "question": "What does the get method of a dictionary return when the key is missing?",
+    "expected_doc": "dictionaries_and_sets.txt",
+    "expected_keywords": ["returns none"]
+  },
+  {
+    "id": "py-03", "domain": "python", "type": "factual",
+    "question": "How do you create an empty set in Python?",
+    "expected_doc": "dictionaries_and_sets.txt",
+    "expected_keywords": ["set()"]
+  },
+  {
+    "id": "py-04", "domain": "python", "type": "procedural",
+    "question": "How do I create and activate a virtual environment on Windows?",
+    "expected_doc": "virtual_environments.txt",
+    "expected_keywords": ["python -m venv", "scripts\\activate"]
+  },
+  {
+    "id": "py-05", "domain": "python", "type": "procedural",
+    "question": "How do I install all packages listed in requirements.txt?",
+    "expected_doc": "virtual_environments.txt",
+    "expected_keywords": ["pip install -r"]
+  },
+  {
+    "id": "py-06", "domain": "python", "type": "procedural",
+    "question": "How do I add an item to the end of a list?",
+    "expected_doc": "lists_and_tuples.txt",
+    "expected_keywords": ["append"]
+  },
+  {
+    "id": "py-07", "domain": "python", "type": "comparative",
+    "question": "What is the difference between a list and a tuple?",
+    "expected_doc": "lists_and_tuples.txt",
+    "expected_keywords": ["mutable", "immutable"]
+  },
+  {
+    "id": "py-08", "domain": "python", "type": "comparative",
+    "question": "How is a set different from a dictionary?",
+    "expected_doc": "dictionaries_and_sets.txt",
+    "expected_keywords": ["has no keys", "key-value"]
+  },
+  {
+    "id": "py-09", "domain": "python", "type": "unavailable",
+    "question": "How do I deploy a Django application to AWS?",
+    "expected_doc": null,
+    "expected_keywords": []
+  },
+  {
+    "id": "py-10", "domain": "python", "type": "unavailable",
+    "question": "What is the syntax of async await in JavaScript?",
+    "expected_doc": null,
+    "expected_keywords": []
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "documents": [
+    {"path": "data/samples/finance/finance_expense_policy.txt", "domain": "finance"}
+  ],
+
+  "single": [
+    {"id": "fin-f1", "domain": "finance", "type": "factual",
+     "question": "What is the daily meal allowance for domestic travel?",
+     "expected_doc": "finance_expense_policy.txt", "expected_facts": ["1,200"]},
+    {"id": "fin-f2", "domain": "finance", "type": "factual",
+     "question": "Within how many days must an expense claim be submitted?",
+     "expected_doc": "finance_expense_policy.txt", "expected_facts": ["30"]},
+    {"id": "fin-p1", "domain": "finance", "type": "procedural",
+     "question": "How do I submit an expense claim?",
+     "expected_doc": "finance_expense_policy.txt", "expected_facts": ["receipt", "manager"]},
+    {"id": "fin-c1", "domain": "finance", "type": "comparative",
+     "question": "How do hotel limits differ between Tier-1 cities and other cities?",
+     "expected_doc": "finance_expense_policy.txt", "expected_facts": ["6,000", "4,000"]},
+    {"id": "fin-c2", "domain": "finance", "type": "comparative",
+     "question": "Compare the reimbursement rate for a personal car and a personal two-wheeler.",
+     "expected_doc": "finance_expense_policy.txt", "expected_facts": ["12", "5"]},
+    {"id": "fin-u1", "domain": "finance", "type": "unavailable",
+     "question": "What is the company policy on stock options for employees?",
+     "expected_doc": null, "expected_facts": []}
+  ],
+
+  "clarification": [
+    {"id": "clar-1", "domain": "finance", "message": "How much is it?",
+     "expect_clarification": true, "reply": "the domestic meal allowance",
+     "expected_facts": ["1,200"]},
+    {"id": "clar-2", "domain": "finance", "message": "What is the hotel limit in Tier-1 cities?",
+     "expect_clarification": false, "reply": null, "expected_facts": ["6,000"]},
+    {"id": "clar-3", "domain": "finance", "message": "What is the policy on advances?",
+     "expect_clarification": false, "reply": null, "expected_facts": ["50"]}
+  ],
+
+  "multipart": [
+    {"id": "multi-1", "domain": "finance",
+     "message": "What is the meal allowance for international travel, and how long do I have to settle a travel advance?",
+     "expected_facts": ["60", "10"]}
+  ],
+
+  "conversations": [
+    {"id": "conv-1", "domain": "finance", "turns": [
+      {"message": "What is the hotel limit in Tier-1 cities?", "expected_facts": ["6,000"]},
+      {"message": "and in other cities?", "expected_facts": ["4,000"]},
+      {"message": "what if I need more than that?", "expected_facts": ["approval"]}
+    ]}
+  ],
+
+  "domain_switch": [
+    {"id": "switch-1",
+     "first": {"domain": "finance", "message": "What is the daily meal allowance for domestic travel?"},
+     "second": {"domain": "python",
+                "message": "and what about the allowance?",
+                "forbidden_facts": ["1,200"]}}
+  ]
+}

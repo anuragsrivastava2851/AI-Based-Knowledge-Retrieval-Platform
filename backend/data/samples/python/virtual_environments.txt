@@ -1,0 +1,18 @@
+Python Virtual Environments
+
+Why Use a Virtual Environment
+A virtual environment is an isolated Python setup for one project. Each project gets its own packages and versions, so projects do not break each other. Always use one instead of installing everything globally.
+
+Create and Activate
+Create a virtual environment with: python -m venv venv
+Activate it on Windows with: venv\Scripts\activate
+Activate it on macOS or Linux with: source venv/bin/activate
+When it is active, the terminal shows (venv) at the start of the line. Leave it with the command: deactivate
+
+Install Packages
+Install a single package with: pip install fastapi
+Install every package listed in a requirements file with: pip install -r requirements.txt
+Save the packages of your current environment into a file with: pip freeze > requirements.txt
+
+Good Practice
+Do not commit the venv folder to Git. Add it to .gitignore and share only requirements.txt.

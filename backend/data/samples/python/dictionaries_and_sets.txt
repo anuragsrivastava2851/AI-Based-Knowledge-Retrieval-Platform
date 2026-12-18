@@ -1,0 +1,14 @@
+Python Dictionaries and Sets
+
+Dictionaries
+A dictionary stores data as key-value pairs inside curly braces, for example student = {"name": "Asha", "age": 21}. Keys must be unique and hashable, such as strings, numbers or tuples. Since Python 3.7, dictionaries remember the order in which items were inserted.
+Read a value with student["name"]. If the key does not exist, this raises a KeyError. The get() method is safer: student.get("city") returns None when the key is missing, and you can pass a default value such as student.get("city", "unknown").
+Add or update an item with student["city"] = "Delhi". Remove an item with pop("city") or del student["city"].
+
+Sets
+A set is an unordered collection of unique items. Duplicate values are removed automatically. Create a set with curly braces, such as {1, 2, 3}, or with set() on an iterable.
+To create an empty set you must write set(). Writing {} creates an empty dictionary, not a set.
+Sets support operations such as union (a | b), intersection (a & b) and difference (a - b).
+
+Set vs Dictionary
+A set holds only unique values and has no keys. A dictionary holds unique keys that each map to a value. Use a set to remove duplicates or test membership quickly, and a dictionary to look up values by key.

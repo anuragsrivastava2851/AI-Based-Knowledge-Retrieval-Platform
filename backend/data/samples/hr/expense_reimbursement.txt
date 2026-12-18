@@ -1,0 +1,18 @@
+Expense Reimbursement Policy - Acme Corp
+
+Who Can Claim
+Employees can claim business expenses such as travel, meals and client meetings. Personal expenses are never reimbursed.
+
+How to Submit an Expense Claim
+1. Keep the original receipts for every expense.
+2. Log in to the finance portal and open the Expense Claim form.
+3. Enter each expense with its date, amount and category.
+4. Attach scanned copies of the receipts.
+5. Submit the claim. Your manager approves it, and then the finance team processes it.
+Claims must be submitted within 30 days of the expense. Approved claims are paid within 10 working days in the next payroll.
+
+Travel and Meals
+During business travel the daily meal limit is INR 800. Flights must be economy class for trips shorter than 6 hours. Business class is allowed for longer trips only with VP approval. Taxi and cab rides are reimbursed with a receipt.
+
+Rejected Claims
+Claims without receipts are rejected if the amount is above INR 500. Late claims need written approval from the finance head.

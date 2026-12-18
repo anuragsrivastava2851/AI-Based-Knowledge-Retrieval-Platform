@@ -1,86 +1,65 @@
-# AI-Based Knowledge Retrieval Platform with Query Resolution System
+# AI-Based Knowledge Retrieval Platform
 
-Infosys Springboard internship project, **Milestone 1: Foundation & Knowledge Retrieval**.
+A multi-agent RAG system that answers questions from uploaded documents. Answers are grounded in
+retrieved chunks and shown with sources, relevance scores and a confidence level. The system asks
+follow-up questions when a query is unclear, remembers earlier turns, supports voice input and
+spoken answers, and logs usage to detect gaps in the knowledge base.
 
-Users upload documents (PDF, DOCX, TXT, CSV), the system indexes them in a vector database, and questions are answered from the retrieved chunks with citations.
+## Features
 
-## System Architecture
-
-![System architecture](docs/architecture.png)
-
-Full description (components, agent roles, orchestration flow, schemas, data flow): [`docs/Milestone1_Submission.docx`](docs/Milestone1_Submission.docx), section 2.
-
-## Tech Stack
-
-| Layer | Technology |
+| Milestone | Feature |
 |---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, shadcn/ui |
-| Voice | Web Speech API (SpeechRecognition, speechSynthesis) |
-| Backend | Python 3.11, FastAPI, Uvicorn |
-| Text extraction | PyMuPDF (PDF), python-docx (DOCX), pandas (CSV) |
-| Chunking | LangChain RecursiveCharacterTextSplitter (800 characters, 100 overlap) |
-| Embeddings | sentence-transformers, all-MiniLM-L6-v2 (384 dimensions) |
-| Vector database | ChromaDB (cosine similarity) |
-| Metadata database | SQLite |
-| LLM | Gemini API |
-| Agents | Custom Python orchestrator (5 agents) |
+| 1 | Upload PDF, DOCX, TXT and CSV. Extraction, cleaning, chunking, embeddings and vector indexing. Top-1, Top-3 and Top-5 retrieval validation. |
+| 2 | Query Understanding, Retrieval and Response Generation agents, coordinated by an orchestrator with error handling. |
+| 3 | Clarification Agent, Conversation Memory Agent, voice input and text-to-speech, Response Transparency Panel. |
+| 4 | Query analytics, knowledge-gap detection, end-to-end evaluation across three domains, optimization with before/after metrics. |
 
-## Milestone 1 Scope
-
-| Part | Where |
-|---|---|
-| M1.1 Research | `docs/Milestone1_Submission.docx`, section 1 |
-| M1.2 Architecture, agents, schemas, data flow | `docs/Milestone1_Submission.docx`, section 2 |
-| M1.3 Ingestion module (PDF, DOCX, TXT, CSV) | `backend/ingestion.py`, `backend/vectorstore.py`, `backend/main.py` |
-| M1.4 Retrieval validation (2 domains, Top-1/3/5) | `evaluation/`, `data/` |
-
-## Repository Structure
-
-```
-backend/      FastAPI app, ingestion, vector store, agents, database
-data/         hr_policy/ and product_support/ sample knowledge bases
-evaluation/   test_queries.json, evaluate.py, results.md
-scripts/      generate_sample_data.py
-docs/         Milestone 1 document, architecture diagram
-```
-
-## Setup
-
-```bash
-python -m venv venv
-venv\Scripts\activate          # Windows   (Mac/Linux: source venv/bin/activate)
-pip install -r backend/requirements.txt
-```
-
-The first run downloads the embedding model (about 90 MB).
-
-## Run the validation (M1.3 and M1.4)
-
-```bash
-python evaluation/evaluate.py
-```
-
-This ingests every file in `data/`, prints chunk counts per file, runs the 29 test queries and writes the Top-1 / Top-3 / Top-5 results to `evaluation/results.md`.
-
-## Run the API
+## Quick start
 
 ```bash
 cd backend
-copy .env.example .env         # then add your GEMINI_API_KEY (Mac/Linux: cp)
-uvicorn main:app --reload --port 8000
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+# create backend/.env containing:  LLM_API_KEY=your_gemini_key
+uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000/docs to upload documents and test `/api/chat`.
+Open `http://localhost:8000/docs`.
 
-## Sample Data
+## Project structure
 
-Two fictional knowledge bases covering all four formats:
+```
+AI-Based Knowledge Retrieval/
+├── README.md
+├── docs/                 architecture, API reference, setup, report, demo script
+├── frontend/             voice and chat interface
+└── backend/
+    ├── app/
+    │   ├── main.py           application entry point
+    │   ├── orchestrator.py   query pipeline
+    │   ├── schemas*.py       data contracts
+    │   ├── core/             settings, logging, LLM client, embedding maths
+    │   ├── ingestion/        document processing and vector store
+    │   ├── agents/           query, retrieval, response, clarification, memory
+    │   ├── services/         conversation service
+    │   ├── analytics/        analytics store and knowledge-gap detection
+    │   └── routes/           HTTP endpoints
+    ├── data/                 vector store, registry, samples, analytics database
+    ├── eval/                 test questions and results
+    ├── scripts/              sample data and evaluation scripts
+    └── tests/                automated tests
+```
 
-- **Domain A, HR and company policy:** Leave_Policy.docx, WFH_Policy.docx, Employee_Handbook.pdf, Expense_Policy.pdf
-- **Domain B, product and support:** Product_FAQ.txt, Troubleshooting_Guide.txt, Products.csv
+## Documentation
 
-Regenerate them with `python scripts/generate_sample_data.py`.
+1. [Architecture](docs/architecture.md)
+2. [API reference](docs/api_reference.md)
+3. [Setup and configuration](docs/setup_and_configuration.md)
+4. [Project report](docs/project_report.md)
+5. [Demo script](docs/demo_script.md)
 
-## Results
+## Limitations
 
-See [`evaluation/results.md`](evaluation/results.md) after running the evaluation.
+Memory is held in RAM per server process, the API has no authentication, and speech recognition
+works best in Chrome and Edge. See the project report for details.

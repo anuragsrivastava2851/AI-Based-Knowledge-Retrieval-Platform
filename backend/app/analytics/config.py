@@ -1,0 +1,22 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AnalyticsSettings(BaseSettings):
+    # A answered query below this confidence counts as "low confidence".
+    low_confidence: float = 0.4
+
+    # Two questions are treated as the same topic when their embedding
+    # cosine similarity is at least this value.
+    cluster_threshold: float = 0.78
+
+    # A topic is a knowledge gap only if it has at least this many
+    # low-confidence or unanswered queries...
+    gap_min_occurrences: int = 2
+
+    # ...and at least this share of that topic's queries were low/unanswered.
+    gap_low_ratio: float = 0.5
+
+    model_config = SettingsConfigDict(env_file=".env", env_prefix="ANALYTICS_", extra="ignore")
+
+
+analytics_settings = AnalyticsSettings()

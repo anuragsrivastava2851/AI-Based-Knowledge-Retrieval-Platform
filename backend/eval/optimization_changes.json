@@ -1,0 +1,18 @@
+{
+  "changes": [
+    {
+      "component": "Retrieval Agent",
+      "parameter": "min_score threshold",
+      "before": "0.30",
+      "after": "0.45",
+      "reason": "Threshold sweep showed fewer irrelevant chunks with no loss in Top-3 accuracy"
+    },
+    {
+      "component": "Clarification Agent",
+      "parameter": "prompt rule 1",
+      "before": "Asked when any term was unclear",
+      "after": "Asks only when a reasonable guess would likely be wrong",
+      "reason": "Reduced unnecessary clarification requests in e2e tests"
+    }
+  ]
+}

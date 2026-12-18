@@ -1,10 +1,25 @@
-.env
+# Environments
 venv/
 .venv/
+
+# Secrets (never commit)
+.env
+
+# Python
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Node (for the frontend later)
 node_modules/
+
+# Local databases and uploads
 chroma_db/
 .chroma_eval/
 uploads/
 app.db
+
+# Project data
+backend/data/uploads/
+backend/data/chroma/
+backend/data/documents.json

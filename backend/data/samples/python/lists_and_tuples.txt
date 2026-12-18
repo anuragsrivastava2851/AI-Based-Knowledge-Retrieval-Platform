@@ -1,0 +1,12 @@
+Python Lists and Tuples
+
+Lists
+A list is an ordered collection of items. Lists are mutable, which means you can change them after creating them. A list is written with square brackets, for example my_list = [1, 2, 3].
+To add an item to the end of a list, use the append() method: my_list.append(4). To add an item at a specific position, use insert(index, value). To remove an item, use remove(value) or pop().
+
+Tuples
+A tuple is also an ordered collection of items, but tuples are immutable. Once a tuple is created, you cannot add, remove or change its items. A tuple is written with parentheses, for example my_tuple = (1, 2, 3).
+A tuple with one item needs a trailing comma: single = (5,). Without the comma, Python treats it as a plain number in brackets.
+
+List vs Tuple
+Use a list when the data will change. Use a tuple when the data should stay fixed. Tuples are slightly faster and use less memory, and they can be used as dictionary keys because they are immutable. Lists cannot be dictionary keys.
