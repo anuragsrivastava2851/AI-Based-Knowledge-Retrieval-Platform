@@ -1,6 +1,7 @@
 # API Reference
 
-Base URL: `http://localhost:8000`. Interactive documentation: `/docs`.
+**Base URL (local):** `http://localhost:8000`
+**Interactive documentation:** `/docs`
 
 ## Health
 
@@ -8,13 +9,11 @@ Base URL: `http://localhost:8000`. Interactive documentation: `/docs`.
 
 ## Documents
 
-> Verify these paths against `app/routes/documents.py` before submitting.
-
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/documents/upload` | Multipart form: `file` (PDF, DOCX, TXT, CSV) and `domain`. Extracts, chunks, embeds and indexes it. |
+| POST | `/api/documents/upload` | Multipart form with `file` (PDF, DOCX, TXT, CSV) and `domain`. Extracts, chunks, embeds and indexes the file. |
 | GET | `/api/documents` | Lists indexed documents, optionally filtered by domain. |
-| DELETE | `/api/documents/{document_id}` | Removes the document and its chunks. |
+| DELETE | `/api/documents/{document_id}` | Removes a document and its chunks. |
 
 ## Single-shot query
 
@@ -24,11 +23,10 @@ Base URL: `http://localhost:8000`. Interactive documentation: `/docs`.
 { "query": "What is the daily meal allowance?", "top_k": 5, "domain": "finance" }
 ```
 
-Response (`FinalResponse`): `query`, `query_type`, `answer`, `sources[]`
-(`doc_name`, `page`, `chunk_id`, `score`), `confidence_level` (high, medium, low, none),
-`confidence_score` (0 to 1).
+Returns `query`, `query_type`, `answer`, `sources[]` (`doc_name`, `page`, `chunk_id`, `score`),
+`confidence_level` (`high`, `medium`, `low`, `none`) and `confidence_score` (0 to 1).
 
-This endpoint has no memory and no clarification. It runs the pipeline once.
+This endpoint has no memory and no clarification.
 
 ## Conversation
 
@@ -43,10 +41,10 @@ This endpoint has no memory and no clarification. It runs the pipeline once.
 }
 ```
 
-`session_id` is `null` on the first message. Send back the returned `session_id` on every later
-message. `input_mode` is `text` or `voice`.
+Send `session_id` as `null` on the first message, then send back the returned value.
+`input_mode` is `text` or `voice`.
 
-Response:
+**Response**
 
 ```json
 {
@@ -62,11 +60,11 @@ Response:
     "confidence_level": "high",
     "sources": [
       {
-        "chunk_id": "…",
+        "chunk_id": "...",
         "doc_name": "finance_expense_policy.txt",
         "page": null,
         "score": 0.8123,
-        "text": "3. Accommodation limits …",
+        "text": "3. Accommodation limits ...",
         "citation": "[1] finance_expense_policy.txt",
         "used_in_answer": true,
         "metadata": {}
@@ -78,34 +76,32 @@ Response:
 }
 ```
 
-`status` values:
-
-| Value | Meaning |
+| `status` | Meaning |
 |---|---|
 | `answered` | An answer with at least one retrieved source |
-| `no_answer` | Nothing relevant was found. `note` explains this. |
-| `clarification` | `clarification_question` holds one question. Send the user's reply as the next message in the same session. |
+| `no_answer` | Nothing sufficiently relevant was found |
+| `clarification` | `clarification_question` holds one question. Send the reply in the same session. |
 
 ### `POST /api/chat/{session_id}/reset`
 
-Clears that session's memory. Returns 204.
+Clears the session's conversation memory. Returns `204`.
 
 ## Analytics
 
-All three endpoints accept the same optional filters: `domain`, `status`
-(`answered`, `no_answer`, `clarification`), `query_type`, `since`, `until` (ISO datetimes),
-`min_conf` and `max_conf` (0 to 1).
+All endpoints accept the optional filters `domain`, `status`, `query_type`, `since`, `until`
+(ISO datetimes), `min_conf` and `max_conf` (0 to 1).
 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/analytics/dashboard` | `summary`, `themes`, `frequent_questions`, `knowledge_gaps`, `confidence_trend` |
-| GET | `/api/analytics/unanswered` | Queries that got no answer or low confidence |
-| GET | `/api/analytics/gaps` | Question clusters identified as knowledge gaps, each with a recommendation |
+| GET | `/api/analytics/unanswered` | Queries with no answer or low confidence |
+| GET | `/api/analytics/gaps` | Question clusters identified as knowledge gaps, with recommendations |
 
-`summary` fields: total_queries, answered, no_answer, clarifications, clarification_rate,
-low_confidence, avg_confidence, avg_latency_ms, and counts by domain, query type and input mode.
+`summary` contains `total_queries`, `answered`, `no_answer`, `clarifications`,
+`clarification_rate`, `low_confidence`, `avg_confidence`, `avg_latency_ms`, and counts by
+domain, query type and input mode.
 
 ## Errors
 
-Validation errors return HTTP 422 with FastAPI's standard body. Pipeline failures do not raise
-errors. They return a normal response with an apologetic answer and `confidence_level = "none"`.
+Validation errors return HTTP `422`. Pipeline failures return a normal response with an
+apologetic answer and `confidence_level = "none"`.
