@@ -57,6 +57,7 @@ class DocumentRecord(BaseModel):
 class QueryRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
     top_k: Optional[int] = None
+    domain: Optional[str] = None        # search only this domain (None = all domains)
 
 
 class QueryClassification(BaseModel):
@@ -85,10 +86,6 @@ class SourceCitation(BaseModel):
     chunk_id: str
     score: float
 
-class QueryRequest(BaseModel):
-    query: str = Field(min_length=1, max_length=1000)
-    top_k: Optional[int] = None
-    
 
 class FinalResponse(BaseModel):
     query: str

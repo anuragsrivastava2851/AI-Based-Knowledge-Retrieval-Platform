@@ -19,24 +19,46 @@ NOT_FOUND_MESSAGE = (
     "I could not find enough information in the knowledge base to answer this question. "
     "Try rephrasing it, or upload a document that covers this topic."
 )
-LOW_CONFIDENCE_NOTE = (
-    "Note: the information found is only weakly related to your question, "
-    "so this answer may be incomplete.\n\n"
-)
 
-SYSTEM_PROMPT = """You answer questions using ONLY the numbered context passages provided.
+SYSTEM_PROMPT = """You are a precise assistant that answers questions using ONLY the numbered context passages.
+
 Rules:
-1. Use only facts that appear in the context. Never use outside knowledge.
-2. If the context does not contain enough information to answer, reply with exactly: INSUFFICIENT_INFORMATION
-3. Do not guess, and do not invent numbers, names or steps.
-4. After each statement, cite the passages that support it like [1] or [1][2].
-5. Write clearly and simply for a non-expert."""
+1. Start with the answer. No introduction.
+2. Use only facts that appear in the context. Never use outside knowledge.
+3. If the context does not contain the answer, reply with exactly: INSUFFICIENT_INFORMATION
+4. Never invent numbers, names, commands or steps.
+5. Cite the supporting passages after each statement, like [1] or [1][2].
+6. Write in clear, simple English. Do not copy the context word for word.
+7. Follow the "Format" instruction exactly. It decides the layout and length."""
 
 FORMAT_HINTS = {
-    QueryType.FACTUAL: "Give a short, direct answer in 1-3 sentences.",
-    QueryType.PROCEDURAL: "Give the answer as clear numbered steps.",
-    QueryType.COMPARATIVE: "Compare the items side by side, using short bullet points or a small table.",
+    QueryType.FACTUAL: "Answer in 1 to 3 sentences. If useful, add one short example from the context.",
+    QueryType.PROCEDURAL: "Answer as short numbered steps. Put any SQL or code on its own line.",
+    QueryType.COMPARATIVE: "Compare the items in 3 to 5 short bullet points, one point per difference.",
 }
+
+# What the user can ask for, and the instruction sent to the model
+USER_FORMATS = [
+    (r"\b(in|as|with)\s+(bullet\s*)?(points?|poin|bullets?)\b|\bbullet\s*points?\b|\bpoint\s*wise\b",
+     "Write bullet points. Each point starts with '• ' on its own line."),
+    (r"\b(in|as|with)\s+numbers?\b|\bnumbered\b|\bnumber\s*wise\b|\bin\s+steps\b|\bstep\s+by\s+step\b",
+     "Write a numbered list (1. 2. 3.), one item on each line."),
+    (r"\b(in|as)\s+(a\s+)?(paragraph|paragrph|para)s?\b",
+     "Write one flowing paragraph. No lists."),
+    (r"\bsimple\s+(words|language|terms)\b",
+     "Use very simple everyday words, as if explaining to a beginner."),
+    (r"\bexample\b", "Include one short example based on the context."),
+    (r"\b(in\s+short|briefly|short\s+answer)\b", "Keep it under 50 words."),
+    (r"\b(in\s+detail|detailed)\b", "Give a detailed answer, up to 250 words."),
+]
+
+
+def _format_hint(query: str, query_type: QueryType) -> str:
+    """The user's requested format wins over the default for the question type."""
+    wanted = [hint for pattern, hint in USER_FORMATS if re.search(pattern, query, re.IGNORECASE)]
+    if wanted:
+        return " ".join(wanted)
+    return FORMAT_HINTS.get(query_type, FORMAT_HINTS[QueryType.FACTUAL])
 
 
 def _build_context(retrieval: RetrievalResult) -> str:
@@ -44,7 +66,7 @@ def _build_context(retrieval: RetrievalResult) -> str:
     for i, rc in enumerate(retrieval.chunks, start=1):
         c = rc.chunk
         where = f", page {c.page}" if c.page is not None else ""
-        blocks.append(f"[{i}] (source: {c.doc_name}{where})\n{c.text}")
+        blocks.append(f"[{i}] (source: {c.doc_name}{where})\n{c.text.strip()}")
     return "\n\n".join(blocks)
 
 
@@ -67,7 +89,7 @@ def _citations(retrieval: RetrievalResult, answer: str) -> list[SourceCitation]:
     cited = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
     chosen = [
         (i, rc) for i, rc in enumerate(retrieval.chunks, start=1) if i in cited
-    ] or list(enumerate(retrieval.chunks, start=1))     # if the model cited nothing, list all
+    ] or list(enumerate(retrieval.chunks, start=1))
     return [
         SourceCitation(
             doc_name=rc.chunk.doc_name,
@@ -79,6 +101,20 @@ def _citations(retrieval: RetrievalResult, answer: str) -> list[SourceCitation]:
     ]
 
 
+def _not_found(query: str, classification: QueryClassification) -> AgentResult:
+    return AgentResult(
+        status="success",
+        data=FinalResponse(
+            query=query,
+            query_type=classification.query_type,
+            answer=NOT_FOUND_MESSAGE,
+            sources=[],
+            confidence_level=ConfidenceLevel.NONE,
+            confidence_score=0.0,
+        ),
+    )
+
+
 def generate_response(
     query: str,
     classification: QueryClassification,
@@ -86,21 +122,10 @@ def generate_response(
 ) -> AgentResult:
     level, value = compute_confidence(retrieval)
 
-    # No evidence: do not call the LLM at all
-    if not retrieval.chunks:
-        return AgentResult(
-            status="success",
-            data=FinalResponse(
-                query=query,
-                query_type=classification.query_type,
-                answer=NOT_FOUND_MESSAGE,
-                sources=[],
-                confidence_level=ConfidenceLevel.NONE,
-                confidence_score=0.0,
-            ),
-        )
+    if not retrieval.chunks:                      # no evidence: do not call the LLM
+        return _not_found(query, classification)
 
-    hint = FORMAT_HINTS.get(classification.query_type, FORMAT_HINTS[QueryType.FACTUAL])
+    hint = _format_hint(query, classification.query_type)
     prompt = (
         f"Context passages:\n\n{_build_context(retrieval)}\n\n"
         f"Question: {query}\n\nFormat: {hint}"
@@ -112,22 +137,8 @@ def generate_response(
         logger.error("Response generation failed: %s", e)
         return AgentResult(status="error", error=f"Response generation failed: {e}")
 
-    # The model says the context is not enough -> be honest with the user
     if "INSUFFICIENT_INFORMATION" in answer:
-        return AgentResult(
-            status="success",
-            data=FinalResponse(
-                query=query,
-                query_type=classification.query_type,
-                answer=NOT_FOUND_MESSAGE,
-                sources=[],
-                confidence_level=ConfidenceLevel.NONE,
-                confidence_score=0.0,
-            ),
-        )
-
-    if level == ConfidenceLevel.LOW:
-        answer = LOW_CONFIDENCE_NOTE + answer
+        return _not_found(query, classification)
 
     return AgentResult(
         status="success",

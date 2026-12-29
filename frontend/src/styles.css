@@ -1,0 +1,459 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Never @import a remote URL: fonts load through a
+ * <link> in src/routes/__root.tsx and are named in a --font-* token below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+/*
+ * Knowledge Assistant design system. Light theme only (no dark mode).
+ * Colors are oklch tokens in :root, mapped to Tailwind classes in @theme inline.
+ */
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-tint-lavender: var(--tint-lavender);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-peach: var(--tint-peach);
+  --color-tint-mint: var(--tint-mint);
+  --color-orb-lavender: var(--orb-lavender);
+  --color-orb-peach: var(--orb-peach);
+  --color-orb-sky: var(--orb-sky);
+  --color-app-bg: var(--app-bg);
+  --color-app-border: var(--app-border);
+  --color-app-violet: var(--app-violet);
+  --color-app-violet-to: var(--app-violet-to);
+  --color-app-violet-soft: var(--app-violet-soft);
+  --color-sky: var(--sky);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-soft: var(--elev-soft);
+  --shadow-glow: var(--elev-glow);
+}
+
+:root {
+  --radius: 0.5rem;
+  /* Page #fafaff, text #1b1b3a, muted #6b7280, border #ececf6 */
+  --background: oklch(0.987 0.007 286.3);
+  --background-wash: oklch(0.978 0.012 290);
+  --foreground: oklch(0.24 0.058 281.1);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.058 281.1);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.058 281.1);
+  /* Violet for text, icons and focus rings: deep enough to read on white */
+  --primary: oklch(0.52 0.235 285);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.956 0.023 294.1);
+  --secondary-foreground: oklch(0.24 0.058 281.1);
+  --muted: oklch(0.968 0.012 290);
+  --muted-foreground: oklch(0.551 0.023 264.4);
+  --accent: oklch(0.956 0.023 294.1);
+  --accent-foreground: oklch(0.24 0.058 281.1);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.946 0.013 286.1);
+  --input: oklch(0.946 0.013 286.1);
+  --ring: oklch(0.52 0.235 285);
+  --chart-1: oklch(0.597 0.226 286.5);
+  --chart-2: oklch(0.715 0.143 215.221);
+  --chart-3: oklch(0.585 0.204 277.1);
+  --chart-4: oklch(0.7 0.13 165);
+  --chart-5: oklch(0.75 0.13 60);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.24 0.058 281.1);
+  --sidebar-primary: oklch(0.52 0.235 285);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.956 0.023 294.1);
+  --sidebar-accent-foreground: oklch(0.24 0.058 281.1);
+  --sidebar-border: oklch(0.946 0.013 286.1);
+  --sidebar-ring: oklch(0.52 0.235 285);
+
+  /* Brand: one violet-indigo accent (#7c5cfc to #6366f1) */
+  --brand-violet: oklch(0.597 0.226 286.5);
+  --brand-indigo: oklch(0.585 0.204 277.1);
+  --brand-cyan: oklch(0.715 0.143 215.221);
+  --sky: oklch(0.5 0.13 245);
+  --success: oklch(0.508 0.118 165.612);
+  --success-soft: oklch(0.955 0.04 165);
+  /* Pastel tints for icon tiles and highlights */
+  --tint-lavender: oklch(0.956 0.023 294.1);
+  --tint-sky: oklch(0.961 0.02 245.6);
+  --tint-mint: oklch(0.964 0.022 167.5);
+  --tint-peach: oklch(0.964 0.021 56.1);
+  --orb-lavender: oklch(0.829 0.094 293.1);
+  --orb-sky: oklch(0.863 0.073 243.8);
+  --orb-peach: oklch(0.896 0.068 60.3);
+
+  /* App and sign-in pages share the home page's colours: these names point at the brand tokens */
+  --app-bg: var(--background);
+  --app-border: var(--border);
+  --app-violet: var(--primary);
+  --app-violet-to: var(--brand-indigo);
+  --app-violet-soft: var(--tint-lavender);
+  --warning: oklch(0.555 0.146 49);
+  --warning-soft: oklch(0.962 0.058 95.6);
+  --danger: oklch(0.505 0.19 27.5);
+  --danger-soft: oklch(0.936 0.031 17.7);
+
+  /* Accent gradient (icons, headline words, lines) */
+  --gradient-brand: linear-gradient(120deg, var(--brand-violet), var(--brand-indigo));
+  /* Slightly deeper gradient for fills that carry white text */
+  --gradient-brand-strong: linear-gradient(120deg, oklch(0.544 0.236 284.6), oklch(0.528 0.209 275.9));
+  --gradient-violet: var(--gradient-brand-strong);
+  --glow-top: radial-gradient(
+    ellipse 70% 26rem at 50% 0,
+    color-mix(in oklab, var(--brand-violet) 13%, transparent),
+    transparent
+  );
+  --elev-soft: 0 8px 30px color-mix(in oklab, var(--brand-violet) 8%, transparent);
+  --elev-glow: 0 14px 40px color-mix(in oklab, var(--brand-violet) 16%, transparent);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+    /* Scrollbars are hidden everywhere; scrolling still works. */
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@utility bg-page {
+  background-color: var(--background);
+  background-image: var(--glow-top), linear-gradient(180deg, var(--background), var(--background-wash));
+  background-repeat: no-repeat;
+}
+
+@utility bg-brand-gradient {
+  background-image: var(--gradient-brand);
+}
+
+@utility bg-brand-gradient-strong {
+  background-image: var(--gradient-brand-strong);
+}
+
+@utility text-gradient {
+  background-image: var(--gradient-brand-strong);
+  background-clip: text;
+  color: transparent;
+}
+
+/* Card shell: add a bg-* class next to it. Hover uses `translate`, which never fights Framer Motion's transform. */
+@utility card-soft {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--elev-soft);
+  transition:
+    translate 0.2s ease,
+    box-shadow 0.2s ease;
+  &:hover {
+    translate: 0 -2px;
+    box-shadow: var(--elev-glow);
+  }
+}
+
+@utility btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background-image: var(--gradient-brand-strong);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  box-shadow: var(--elev-soft);
+  transition:
+    translate 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+  &:hover {
+    translate: 0 -2px;
+    box-shadow: var(--elev-glow);
+    filter: brightness(1.06);
+  }
+}
+
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  color: var(--foreground);
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+  &:hover {
+    background-color: var(--accent);
+  }
+}
+
+@utility animate-float {
+  animation: ka-float 9s ease-in-out infinite;
+}
+
+@utility animate-float-slow {
+  animation: ka-float 14s ease-in-out infinite reverse;
+}
+
+@utility animate-wave {
+  animation: ka-wave 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes ka-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -14px;
+  }
+}
+
+@keyframes ka-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- App and sign-in pages ---- */
+
+@utility bg-app {
+  background-color: var(--app-bg);
+  background-image: var(--glow-top), linear-gradient(180deg, var(--background), var(--background-wash));
+  background-repeat: no-repeat;
+}
+
+@utility bg-violet-gradient {
+  background-image: var(--gradient-violet);
+}
+
+/* The one card used across the app: white, soft border, violet-tinted shadow, 2px lift on hover. */
+@utility card-app {
+  background-color: var(--card);
+  border: 1px solid var(--app-border);
+  border-radius: 1rem;
+  box-shadow: var(--elev-soft);
+  transition:
+    translate 0.2s ease,
+    box-shadow 0.2s ease;
+  &:hover {
+    translate: 0 -2px;
+    box-shadow: var(--elev-glow);
+  }
+}
+
+/* Same card without the hover lift, for panels that hold inputs or sit fixed on screen. */
+@utility card-flat {
+  background-color: var(--card);
+  border: 1px solid var(--app-border);
+  border-radius: 1rem;
+  box-shadow: var(--elev-soft);
+}
+
+/* 40px icon tile with a soft gradient tint. Tones: lavender (default), sky, mint, peach. */
+@utility tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  color: var(--primary);
+  background-image: linear-gradient(135deg, var(--tint-lavender), color-mix(in oklab, var(--tint-lavender) 45%, var(--card)));
+}
+
+@utility tile-sky {
+  color: var(--sky);
+  background-image: linear-gradient(135deg, var(--tint-sky), color-mix(in oklab, var(--tint-sky) 45%, var(--card)));
+}
+
+@utility tile-mint {
+  color: var(--success);
+  background-image: linear-gradient(135deg, var(--tint-mint), color-mix(in oklab, var(--tint-mint) 45%, var(--card)));
+}
+
+@utility tile-peach {
+  color: var(--warning);
+  background-image: linear-gradient(135deg, var(--tint-peach), color-mix(in oklab, var(--tint-peach) 45%, var(--card)));
+}
+
+/* Pill badge shell: add a tinted background and matching text colour next to it. */
+@utility badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@utility btn-violet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background-image: var(--gradient-violet);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  box-shadow: var(--elev-soft);
+  transition:
+    translate 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+  &:hover:not(:disabled) {
+    translate: 0 -1px;
+    box-shadow: var(--elev-glow);
+    filter: brightness(1.05);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--app-border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+  &:hover:not(:disabled) {
+    background-color: var(--app-violet-soft);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+@utility input-app {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--app-border);
+  background-color: var(--card);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--foreground);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--app-violet);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--app-violet) 22%, transparent);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+
+/* Highlighted word in a headline */
+@utility pill-word {
+  display: inline-block;
+  border-radius: 0.75rem;
+  background-color: var(--app-violet-soft);
+  color: var(--primary);
+  padding: 0 0.5rem;
+}

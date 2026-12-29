@@ -1,0 +1,128 @@
+{
+  "metrics": {
+    "cases": 12,
+    "retrieval_top1": 1.0,
+    "retrieval_top3": 1.0,
+    "retrieval_top5": 1.0,
+    "answer_grounding": 1.0,
+    "routing_accuracy": 1.0,
+    "unavailable_handling": 1.0,
+    "clarification_accuracy": 0.667,
+    "unnecessary_clarifications": 0,
+    "multipart_accuracy": 0.0,
+    "memory_consistency": 1.0,
+    "domain_isolation": 1.0,
+    "transparency_valid": 1.0,
+    "avg_confidence": 0.607,
+    "avg_latency_ms": 5732.7,
+    "p95_latency_ms": 10556.3
+  },
+  "cases": [
+    {
+      "id": "fin-f1",
+      "group": "factual",
+      "latency_ms": 7752.2963000001255,
+      "top1": true,
+      "top3": true,
+      "top5": true,
+      "grounded": true,
+      "route_ok": true,
+      "confidence": 0.675,
+      "transparency_ok": true
+    },
+    {
+      "id": "fin-f2",
+      "group": "factual",
+      "latency_ms": 3736.2221000000773,
+      "top1": true,
+      "top3": true,
+      "top5": true,
+      "grounded": true,
+      "route_ok": true,
+      "confidence": 0.597,
+      "transparency_ok": true
+    },
+    {
+      "id": "fin-p1",
+      "group": "procedural",
+      "latency_ms": 5865.001799999845,
+      "top1": true,
+      "top3": true,
+      "top5": true,
+      "grounded": true,
+      "route_ok": true,
+      "confidence": 0.649,
+      "transparency_ok": true
+    },
+    {
+      "id": "fin-c1",
+      "group": "comparative",
+      "latency_ms": 4662.759099999903,
+      "top1": true,
+      "top3": true,
+      "top5": true,
+      "grounded": true,
+      "route_ok": true,
+      "confidence": 0.401,
+      "transparency_ok": true
+    },
+    {
+      "id": "fin-c2",
+      "group": "comparative",
+      "latency_ms": 3288.1980999998177,
+      "top1": true,
+      "top3": true,
+      "top5": true,
+      "grounded": true,
+      "route_ok": true,
+      "confidence": 0.712,
+      "transparency_ok": true
+    },
+    {
+      "id": "fin-u1",
+      "group": "unavailable",
+      "pass": true,
+      "latency_ms": 2110.287999999855,
+      "transparency_ok": true
+    },
+    {
+      "id": "clar-1",
+      "group": "clarification",
+      "pass": true,
+      "latency_ms": 10556.31940000012,
+      "unnecessary": false
+    },
+    {
+      "id": "clar-2",
+      "group": "clarification",
+      "pass": true,
+      "latency_ms": 3271.7272999998386,
+      "unnecessary": false
+    },
+    {
+      "id": "clar-3",
+      "group": "clarification",
+      "pass": false,
+      "latency_ms": 2095.4832999998416,
+      "unnecessary": false
+    },
+    {
+      "id": "multi-1",
+      "group": "multipart",
+      "latency_ms": 7334.670599999981,
+      "pass": false
+    },
+    {
+      "id": "conv-1",
+      "group": "memory",
+      "pass": true,
+      "latency_ms": 16029.893900000161
+    },
+    {
+      "id": "switch-1",
+      "group": "domain_switch",
+      "pass": true,
+      "latency_ms": 2089.3164000001434
+    }
+  ]
+}

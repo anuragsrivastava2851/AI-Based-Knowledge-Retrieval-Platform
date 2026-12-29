@@ -21,16 +21,19 @@ Classify the user's question into exactly one type:
 Return ONLY JSON with these keys:
 {"query_type": "factual|procedural|comparative|ambiguous", "confidence": 0.0-1.0, "reasoning": "one short sentence"}"""
 
+COMPARATIVE_RE = re.compile(r"\b(difference|differ|differs|compare|comparison|versus|vs|better than)\b")
+PROCEDURAL_RE = re.compile(r"\b(how do i|how to|how can i|steps|procedure|process to|set up|install)\b")
 
-def _fallback(query: str) -> QueryClassification:
-    """Simple keyword rules, used when the LLM is unavailable or returns bad output."""
+
+def _rule_based(query: str) -> QueryClassification:
+    """Simple keyword rules. Used as a fast path and as a fallback when the LLM fails."""
     q = query.lower().strip()
     words = re.findall(r"\w+", q)
     if len(words) < 3:
         qtype = QueryType.AMBIGUOUS
-    elif re.search(r"\b(difference|differ|compare|comparison|versus|vs|better than)\b", q):
+    elif COMPARATIVE_RE.search(q):
         qtype = QueryType.COMPARATIVE
-    elif re.search(r"\b(how do i|how to|how can i|steps|procedure|process to|set up|install)\b", q):
+    elif PROCEDURAL_RE.search(q):
         qtype = QueryType.PROCEDURAL
     else:
         qtype = QueryType.FACTUAL
@@ -38,24 +41,32 @@ def _fallback(query: str) -> QueryClassification:
         query_type=qtype,
         confidence=0.5,
         route=Route.CLARIFICATION if qtype == QueryType.AMBIGUOUS else Route.RETRIEVAL,
-        reasoning="fallback keyword rules",
+        reasoning="rule-based classification",
     )
 
 
+def _is_clear(query: str) -> bool:
+    """A long, specific question does not need an LLM to be classified."""
+    return len(re.findall(r"\w+", query)) >= 5
+
+
 def classify_query(query: str) -> AgentResult:
-    try:
-        data = llm.generate_json(f"Question: {query}", system=SYSTEM_PROMPT)
-        qtype = QueryType(str(data["query_type"]).strip().lower())
-        confidence = max(0.0, min(1.0, float(data.get("confidence", 0.5))))
-        classification = QueryClassification(
-            query_type=qtype,
-            confidence=confidence,
-            route=Route.CLARIFICATION if qtype == QueryType.AMBIGUOUS else Route.RETRIEVAL,
-            reasoning=data.get("reasoning"),
-        )
-    except Exception as e:
-        logger.warning("Classification failed (%s). Using fallback rules.", e)
-        classification = _fallback(query)
+    if _is_clear(query):
+        classification = _rule_based(query)
+    else:
+        try:
+            data = llm.generate_json(f"Question: {query}", system=SYSTEM_PROMPT)
+            qtype = QueryType(str(data["query_type"]).strip().lower())
+            confidence = max(0.0, min(1.0, float(data.get("confidence", 0.5))))
+            classification = QueryClassification(
+                query_type=qtype,
+                confidence=confidence,
+                route=Route.CLARIFICATION if qtype == QueryType.AMBIGUOUS else Route.RETRIEVAL,
+                reasoning=data.get("reasoning"),
+            )
+        except Exception as e:
+            logger.warning("Classification failed (%s). Using fallback rules.", e)
+            classification = _rule_based(query)
 
     logger.info(
         "Query classified as %s (confidence %.2f, route %s)",

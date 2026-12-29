@@ -1,25 +1,51 @@
-# Environments
+# ===== Secrets =====
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local
+
+# ===== Backend (Python) =====
 venv/
 .venv/
-
-# Secrets (never commit)
-.env
-
-# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 
-# Node (for the frontend later)
-node_modules/
-
-# Local databases and uploads
-chroma_db/
+# Local data
+backend/data/
 .chroma_eval/
-uploads/
-app.db
 
-# Project data
-backend/data/uploads/
-backend/data/chroma/
-backend/data/documents.json
+# ===== Frontend =====
+node_modules/
+dist/
+dist-ssr/
+build/
+.output/
+.vinxi/
+.tanstack/
+.nitro/
+.wrangler/
+.vite/
+*.tsbuildinfo
+
+# ===== Logs =====
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ===== Editor and system =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

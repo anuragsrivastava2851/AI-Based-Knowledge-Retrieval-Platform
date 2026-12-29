@@ -2,7 +2,7 @@ import pytest
 
 from app import orchestrator
 from app.agents import query_agent, response_agent, retrieval_agent
-from app.core import llm
+from backend.app.core import llm2
 from app.ingestion.vector_store import VectorStore
 from app.schemas import (
     Chunk,
@@ -38,7 +38,7 @@ def classification(qtype=QueryType.FACTUAL):
 
 # ---------- Query Understanding ----------
 def test_classifier_uses_llm_output(monkeypatch):
-    monkeypatch.setattr(llm, "generate_json",
+    monkeypatch.setattr(llm2, "generate_json",
                         lambda *a, **k: {"query_type": "procedural", "confidence": 0.93, "reasoning": "x"})
     r = query_agent.classify_query("How do I apply for leave?")
     assert r.data.query_type == QueryType.PROCEDURAL
@@ -46,7 +46,7 @@ def test_classifier_uses_llm_output(monkeypatch):
 
 
 def test_classifier_marks_ambiguous_for_clarification(monkeypatch):
-    monkeypatch.setattr(llm, "generate_json",
+    monkeypatch.setattr(llm2, "generate_json",
                         lambda *a, **k: {"query_type": "ambiguous", "confidence": 0.8})
     r = query_agent.classify_query("Tell me about it")
     assert r.data.route == Route.CLARIFICATION
@@ -54,8 +54,8 @@ def test_classifier_marks_ambiguous_for_clarification(monkeypatch):
 
 def test_classifier_falls_back_when_llm_fails(monkeypatch):
     def boom(*a, **k):
-        raise llm.LLMError("down")
-    monkeypatch.setattr(llm, "generate_json", boom)
+        raise llm2.LLMError("down")
+    monkeypatch.setattr(llm2, "generate_json", boom)
     r = query_agent.classify_query("What is the difference between a list and a tuple?")
     assert r.status == "success"
     assert r.data.query_type == QueryType.COMPARATIVE
@@ -94,7 +94,7 @@ def make_retrieval(score):
 def test_response_with_no_chunks_never_calls_llm(monkeypatch):
     def boom(*a, **k):
         raise AssertionError("LLM must not be called")
-    monkeypatch.setattr(llm, "generate", boom)
+    monkeypatch.setattr(llm2, "generate", boom)
     empty = RetrievalResult(query="q", query_type=QueryType.FACTUAL,
                             status=RetrievalStatus.NO_RESULTS, chunks=[])
     r = response_agent.generate_response("q", classification(), empty)
@@ -103,7 +103,7 @@ def test_response_with_no_chunks_never_calls_llm(monkeypatch):
 
 
 def test_response_has_sources_and_high_confidence(monkeypatch):
-    monkeypatch.setattr(llm, "generate", lambda *a, **k: "Employees get 24 days [1].")
+    monkeypatch.setattr(llm2, "generate", lambda *a, **k: "Employees get 24 days [1].")
     r = response_agent.generate_response("q", classification(), make_retrieval(0.8))
     assert r.data.confidence_level == ConfidenceLevel.HIGH
     assert r.data.sources[0].doc_name == "leave.txt"
@@ -111,14 +111,14 @@ def test_response_has_sources_and_high_confidence(monkeypatch):
 
 
 def test_response_insufficient_information(monkeypatch):
-    monkeypatch.setattr(llm, "generate", lambda *a, **k: "INSUFFICIENT_INFORMATION")
+    monkeypatch.setattr(llm2, "generate", lambda *a, **k: "INSUFFICIENT_INFORMATION")
     r = response_agent.generate_response("q", classification(), make_retrieval(0.5))
     assert r.data.confidence_level == ConfidenceLevel.NONE
     assert r.data.sources == []
 
 
 def test_response_low_confidence_adds_note(monkeypatch):
-    monkeypatch.setattr(llm, "generate", lambda *a, **k: "Maybe 24 days [1].")
+    monkeypatch.setattr(llm2, "generate", lambda *a, **k: "Maybe 24 days [1].")
     r = response_agent.generate_response("q", classification(), make_retrieval(0.36))
     assert r.data.confidence_level == ConfidenceLevel.LOW
     assert r.data.answer.startswith("Note:")
@@ -126,17 +126,17 @@ def test_response_low_confidence_adds_note(monkeypatch):
 
 def test_response_llm_failure_returns_error(monkeypatch):
     def boom(*a, **k):
-        raise llm.LLMError("quota")
-    monkeypatch.setattr(llm, "generate", boom)
+        raise llm2.LLMError("quota")
+    monkeypatch.setattr(llm2, "generate", boom)
     r = response_agent.generate_response("q", classification(), make_retrieval(0.8))
     assert r.status == "error"
 
 
 # ---------- Orchestrator (end to end, fake LLM) ----------
 def fake_llm(monkeypatch, answer="Employees get 24 days [1]."):
-    monkeypatch.setattr(llm, "generate_json",
+    monkeypatch.setattr(llm2, "generate_json",
                         lambda *a, **k: {"query_type": "factual", "confidence": 0.9})
-    monkeypatch.setattr(llm, "generate", lambda *a, **k: answer)
+    monkeypatch.setattr(llm2, "generate", lambda *a, **k: answer)
 
 
 def test_pipeline_end_to_end(store, monkeypatch):
@@ -155,7 +155,7 @@ def test_pipeline_unavailable_information(store, monkeypatch):
 
 
 def test_pipeline_ambiguous_goes_to_clarification(store, monkeypatch):
-    monkeypatch.setattr(llm, "generate_json",
+    monkeypatch.setattr(llm2, "generate_json",
                         lambda *a, **k: {"query_type": "ambiguous", "confidence": 0.9})
     r = orchestrator.resolve_query(QueryRequest(query="Tell me about it"))
     assert r.query_type == QueryType.AMBIGUOUS
@@ -163,18 +163,18 @@ def test_pipeline_ambiguous_goes_to_clarification(store, monkeypatch):
 
 
 def test_pipeline_survives_generation_failure(store, monkeypatch):
-    monkeypatch.setattr(llm, "generate_json",
+    monkeypatch.setattr(llm2, "generate_json",
                         lambda *a, **k: {"query_type": "factual", "confidence": 0.9})
     def boom(*a, **k):
-        raise llm.LLMError("down")
-    monkeypatch.setattr(llm, "generate", boom)
+        raise llm2.LLMError("down")
+    monkeypatch.setattr(llm2, "generate", boom)
     r = orchestrator.resolve_query(QueryRequest(query="How many days of annual leave do employees get?"))
     assert "could not write the answer" in r.answer
     assert r.sources
 
 
 def test_pipeline_survives_retrieval_failure(monkeypatch):
-    monkeypatch.setattr(llm, "generate_json",
+    monkeypatch.setattr(llm2, "generate_json",
                         lambda *a, **k: {"query_type": "factual", "confidence": 0.9})
     def boom():
         raise RuntimeError("db down")
