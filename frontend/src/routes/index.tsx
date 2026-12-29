@@ -16,7 +16,7 @@ import { Timeline } from "@/components/landing/Timeline";
 import { Transparency } from "@/components/landing/Transparency";
 import { Voice } from "@/components/landing/Voice";
 
-const title = "Knowledge Assistant — Ask your documents anything";
+const title = "AskDocs — Ask your documents anything";
 const description =
   "Upload PDF, DOCX, TXT and CSV files and ask questions. Every answer cites its sources and shows a confidence badge, so you can verify it.";
 

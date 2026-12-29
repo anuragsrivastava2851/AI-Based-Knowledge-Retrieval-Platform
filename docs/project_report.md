@@ -1,11 +1,20 @@
-# Project Report: AI-Based Knowledge Retrieval Platform
+# Project Report: AskDocs
+
+**A multi-agent RAG system for answering questions from organisational documents**
+
+## Abstract
+
+AskDocs answers questions from uploaded documents. It retrieves the most relevant passages,
+generates an answer grounded in them and shows the sources, relevance scores and a confidence level.
+It also handles unclear and follow-up questions, supports voice interaction and uses query analytics
+to find gaps in the knowledge base.
 
 ## 1. Problem statement
 
-Organisations keep policies, guides and manuals across many documents, and finding a specific
-answer is slow. Keyword search misses paraphrased questions, and a general language model may
-invent answers. This project answers from the organisation's own documents, shows the evidence and
-states when it does not know.
+Organisations keep policies, guides and manuals across many documents, so finding a specific answer
+is slow. Keyword search misses paraphrased questions, and a general language model may invent
+answers. AskDocs answers from the organisation's own documents, shows the evidence and states when
+it does not know.
 
 ## 2. Objectives
 
@@ -18,9 +27,33 @@ states when it does not know.
 
 ## 3. System design
 
-The system has a React frontend, a FastAPI backend, sentence-transformer embeddings, Google Gemini
-as the language model and five specialised agents. Supabase provides authentication, the pgvector
-store and the database. See `architecture.md` for details.
+### 3.1 Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React and TypeScript |
+| Backend | Python and FastAPI |
+| Language model | Google Gemini |
+| Embeddings | all-MiniLM-L6-v2 (sentence-transformers) |
+| Database and vector store | Supabase (PostgreSQL with pgvector) |
+| Authentication | Supabase |
+
+ChromaDB serves as a local fallback when no database link is set, and for tests and evaluation.
+See [architecture.md](architecture.md) for details.
+
+### 3.2 Query pipeline
+
+Five specialised agents, coordinated by an orchestrator, process each question.
+
+| Agent | Responsibility |
+|---|---|
+| Query Understanding | Identifies the type and intent of the question |
+| Clarification | Asks a follow-up question when the query is unclear |
+| Conversation Memory | Supplies context from earlier turns |
+| Retrieval | Finds the most relevant document chunks |
+| Response Generation | Writes an answer grounded in those chunks |
+
+### 3.3 Design decisions
 
 | Decision | Reason |
 |---|---|
@@ -30,6 +63,17 @@ store and the database. See `architecture.md` for details.
 | Supabase for vectors, memory and analytics | Data persists across restarts |
 | Conversation data kept separate from document vectors | The knowledge base stays clean |
 | Recorder callback for analytics | Analytics stays independent of chat logic |
+
+### 3.4 Default configuration
+
+| Setting | Value |
+|---|---|
+| Maximum upload size | 20 MB |
+| Chunk size / overlap | 500 / 100 |
+| Chunks retrieved (standard / comparative) | 5 / 8 |
+| Minimum relevance score | 0.35 |
+| Confidence thresholds (high / medium) | 0.60 / 0.45 |
+| LLM temperature | 0.2 |
 
 ## 4. Implementation
 
@@ -44,9 +88,9 @@ store and the database. See `architecture.md` for details.
 
 | Domain | Documents | Purpose |
 |---|---|---|
-| finance | `finance_expense_policy.txt` | Expense and reimbursement questions |
-| hr | `expense_reimbursement.txt`, `leave_policy.txt`, `remote_work_policy.txt` | Employee policy questions |
-| python | `dictionaries_and_sets.txt`, `lists_and_tuples.txt`, `virtual_environments.txt` | Technical questions |
+| Finance | `finance_expense_policy.txt` | Expense and reimbursement questions |
+| HR | `expense_reimbursement.txt`, `leave_policy.txt`, `remote_work_policy.txt` | Employee policy questions |
+| Python | `dictionaries_and_sets.txt`, `lists_and_tuples.txt`, `virtual_environments.txt` | Technical questions |
 
 ## 6. Testing
 
@@ -70,7 +114,7 @@ Top-1, Top-3 and Top-5 accuracy per domain: [FILL from `eval/retrieval_report.md
 | Transparency | Every source has a name, text, citation and score |
 | Latency | Average and 95th percentile response time |
 
-Voice tests are manual:
+### 6.3 Voice testing (manual)
 
 | Test | Expected result | Result |
 |---|---|---|
@@ -81,7 +125,7 @@ Voice tests are manual:
 | Press the mic during playback | Playback stops | [FILL] |
 | Quiet or noisy speech | Error message and retry work | [FILL] |
 
-### 6.3 Analytics accuracy
+### 6.4 Analytics accuracy
 
 Repeated unanswered questions with different wording should appear as one gap with correct counts.
 Results: [FILL]
@@ -127,7 +171,7 @@ Regressions found and fixed: [FILL, or "none"]
 
 ## 10. Future enhancements
 
-1. API authentication and per-user access to domains.
+1. API authentication, rate limiting and per-user access to domains.
 2. Hybrid keyword and vector search with re-ranking.
 3. Streaming responses.
 4. OCR for scanned documents.
@@ -136,4 +180,6 @@ Regressions found and fixed: [FILL, or "none"]
 
 ## 11. Conclusion
 
-[FILL: what was built, what the measurements showed and the next step]
+AskDocs brings document ingestion, grounded question answering, voice interaction and
+knowledge-gap analytics into one application. Its answers carry their sources and a confidence level,
+so users can check them. [FILL: what the measurements showed and the next step]

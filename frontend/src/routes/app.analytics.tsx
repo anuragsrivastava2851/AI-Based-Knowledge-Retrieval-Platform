@@ -7,9 +7,9 @@ export const Route = createFileRoute("/app/analytics")({
   validateSearch: (search: Record<string, unknown>) => parseAnalyticsSearch(search),
   head: () => ({
     meta: [
-      { title: "Analytics — Knowledge Assistant" },
+      { title: "Analytics — AskDocs" },
       { name: "description", content: "See confidence trends, frequent questions and knowledge gaps." },
-      { property: "og:title", content: "Analytics — Knowledge Assistant" },
+      { property: "og:title", content: "Analytics — AskDocs" },
       { property: "og:description", content: "See confidence trends, frequent questions and knowledge gaps." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

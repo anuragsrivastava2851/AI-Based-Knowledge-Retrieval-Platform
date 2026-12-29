@@ -61,7 +61,8 @@ const groups = [
   },
 ] as const;
 
-const pages = groups.flatMap((g) => g.items);
+type Page = (typeof groups)[number]["items"][number];
+const pages = groups.flatMap<Page>((g) => g.items);
 const STORAGE_KEY = "ka.sidebar.collapsed";
 
 function initials(name: string) {
@@ -143,14 +144,12 @@ function SidebarContent({ rail = false, onNavigate, onToggle }: { rail?: boolean
       <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", rail && "justify-center px-0")}>
         <Link
           to="/app/chat"
-          aria-label="Knowledge Assistant"
+          aria-label="AskDocs"
           className="flex min-w-0 items-center gap-2.5 rounded-xl"
           {...(onNavigate ? { onClick: onNavigate } : {})}
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-gradient text-primary-foreground shadow-soft">
-            <MessageSquareText className="size-5" aria-hidden="true" />
-          </span>
-          {!rail && <span className="truncate text-[0.9375rem] font-bold tracking-tight">Knowledge Assistant</span>}
+          <img src="/favicon.svg" alt="" className="size-9 shrink-0" />
+          {!rail && <span className="truncate text-[0.9375rem] font-bold tracking-tight">AskDocs</span>}
         </Link>
       </div>
 
@@ -382,7 +381,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Menu className="size-5" aria-hidden="true" />
             </button>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-base leading-tight font-semibold tracking-tight sm:text-lg">{page?.label ?? "Knowledge Assistant"}</h1>
+              <h1 className="truncate text-base leading-tight font-semibold tracking-tight sm:text-lg">{page?.label ?? "AskDocs"}</h1>
               <p className="hidden truncate text-xs text-muted-foreground sm:block">{page?.subtitle ?? "Ask your documents anything"}</p>
             </div>
 

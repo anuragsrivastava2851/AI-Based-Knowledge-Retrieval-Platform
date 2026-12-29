@@ -1,9 +1,9 @@
-# AI-Based Knowledge Retrieval Platform
+# AskDocs
 
-A multi-agent RAG system that answers questions from uploaded documents. Answers are grounded in
-retrieved chunks and shown with sources, relevance scores and a confidence level. The system asks
-follow-up questions when a query is unclear, remembers earlier turns, supports voice input and
-spoken answers, and logs usage to detect gaps in the knowledge base.
+AskDocs is a multi-agent RAG system that answers questions from uploaded documents. Answers are
+grounded in retrieved chunks and shown with sources, relevance scores and a confidence level. It asks
+follow-up questions when a query is unclear, remembers earlier turns, supports voice input and spoken
+answers, and logs usage to find gaps in the knowledge base.
 
 ## Features
 
@@ -14,26 +14,64 @@ spoken answers, and logs usage to detect gaps in the knowledge base.
 | 3 | Clarification Agent, Conversation Memory Agent, voice input and text-to-speech, Response Transparency Panel. |
 | 4 | Query analytics, knowledge-gap detection, end-to-end evaluation across three domains, optimization with before/after metrics. |
 
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React and TypeScript |
+| Backend | Python and FastAPI |
+| Language model | Google Gemini |
+| Embeddings | all-MiniLM-L6-v2 |
+| Database and vector store | Supabase (PostgreSQL with pgvector) |
+| Login and chat history | Supabase |
+
+ChromaDB is used as a local fallback when no database link is set, and for tests and evaluation.
+
 ## Quick start
 
-```bash
+### Backend
+
+```bat
 cd backend
 python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
-# create backend/.env containing:  LLM_API_KEY=your_gemini_key
-uvicorn app.main:app --reload
+pip install -r requirements.txt psycopg2-binary
 ```
 
-Open `http://localhost:8000/docs`.
+Create `backend/.env`:
+
+```
+LLM_API_KEY=your_gemini_key
+ANALYTICS_DATABASE_URL=your_supabase_postgres_link
+```
+
+Start the server:
+
+```bat
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+The API documentation is at `http://localhost:8000/docs`.
+
+### Frontend
+
+Add your Supabase URL and publishable key to `frontend/.env`, then run:
+
+```bat
+cd frontend
+npm install
+npm run dev
+```
+
+Never commit `.env` files. They contain secrets.
 
 ## Project structure
 
 ```
-AI-Based Knowledge Retrieval/
+AskDocs/
 ├── README.md
 ├── docs/                 architecture, API reference, setup, report, demo script
-├── frontend/             voice and chat interface
+├── frontend/             web, voice and chat interface
 └── backend/
     ├── app/
     │   ├── main.py           application entry point
@@ -45,7 +83,7 @@ AI-Based Knowledge Retrieval/
     │   ├── services/         conversation service
     │   ├── analytics/        analytics store and knowledge-gap detection
     │   └── routes/           HTTP endpoints
-    ├── data/                 vector store, registry, samples, analytics database
+    ├── data/                 samples and local data
     ├── eval/                 test questions and results
     ├── scripts/              sample data and evaluation scripts
     └── tests/                automated tests
@@ -61,5 +99,5 @@ AI-Based Knowledge Retrieval/
 
 ## Limitations
 
-Memory is held in RAM per server process, the API has no authentication, and speech recognition
-works best in Chrome and Edge. See the project report for details.
+The backend API has no authentication, and speech recognition works best in Chrome and Edge. See the
+project report for details.

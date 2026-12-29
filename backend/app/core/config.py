@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # ---------- App ----------
-    app_name: str = "AI Knowledge Retrieval Platform"
+    app_name: str = "AskDocs"
     log_level: str = "INFO"             # DEBUG | INFO | WARNING | ERROR
 
     # ---------- Storage ----------

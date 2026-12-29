@@ -66,7 +66,7 @@ export function Footer() {
       </div>
       <div className="border-t">
         <p className={`${container} py-6 text-sm text-muted-foreground`}>
-          © 2026 Knowledge Assistant. All rights reserved.
+          © 2026 AskDocs. All rights reserved.
         </p>
       </div>
     </footer>

@@ -20,11 +20,9 @@ type Variant = "login" | "signup";
 
 export function Logo() {
   return (
-    <Link to="/" className="inline-flex items-center gap-2.5" aria-label="Knowledge Assistant home">
-      <span className="grid size-10 place-items-center rounded-xl bg-violet-gradient text-primary-foreground shadow-soft">
-        <Sparkles className="size-5" aria-hidden="true" />
-      </span>
-      <span className="text-lg font-semibold tracking-tight">Knowledge Assistant</span>
+    <Link to="/" className="inline-flex items-center gap-2.5" aria-label="AskDocs home">
+      <img src="/favicon.svg" alt="AskDocs logo" className="size-10 shrink-0" />
+      <span className="text-lg font-semibold tracking-tight">AskDocs</span>
     </Link>
   );
 }

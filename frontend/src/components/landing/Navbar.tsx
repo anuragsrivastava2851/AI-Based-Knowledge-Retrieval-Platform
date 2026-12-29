@@ -31,7 +31,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b bg-card/70 backdrop-blur-xl">
       <div className={`${container} flex h-16 items-center justify-between gap-4`}>
-        <Link to="/" aria-label="Knowledge Assistant home" className="rounded-lg">
+        <Link to="/" aria-label="AskDocs home" className="rounded-lg">
           <Logo />
         </Link>
 
